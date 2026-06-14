@@ -1,0 +1,221 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ task_title }}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'task1.css' %}">
+</head>
+
+<body>
+    <!-- <div class="task-container">
+        <div class="task-header">
+            <h1 class="task-title">{{ task_title }}</h1>
+        </div>
+
+        <div class="file-section">
+            <h3>Файл задания</h3>
+            <div class="file-card" onclick="downloadFile()">
+                <div class="file-icon">📄</div>
+                <div class="file-name">{{ file_name }}</div>
+                <div class="file-size">{{ file_size }}</div>
+                <div class="file-hint">Нажмите для скачивания</div>
+            </div>
+        </div>
+
+    </div> -->
+
+
+   <div class="task-container">
+    <div class="task-header">
+        <h1 class="task-title">{{ task_title }}</h1>
+    </div>
+
+    <div class="explorer-section">
+        <div class="explorer-toolbar">
+            <div class="toolbar-items">
+                <span class="toolbar-text">Непонятная флешка</span>
+            </div>
+        </div>
+        
+        <div class="explorer-content">
+            <table class="file-table">
+                <thead>
+                    <tr>
+                        <th class="col-name">Имя</th>
+                        <th class="col-date">Дата изменения</th>
+                        <th class="col-type">Тип</th>
+                        <th class="col-size">Размер</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="file-row" onclick="downloadFile()">
+                        <td class="col-name">
+                            <div class="file-cell">
+                                <div class="file-icon">📄</div>
+                                <span class="file-name">я_файл.тхт</span>
+                            </div>
+                        </td>
+                        <td class="col-date">01.01.2024 12:00</td>
+                        <td class="col-type">jpg</td>
+                        <td class="col-size">5 байт</td>
+                    </tr>
+                    <tr class="file-row" onclick="downloadZipFile()">
+                        <td class="col-name">
+                            <div class="file-cell">
+                                <div class="file-icon">📄</div>
+                                <span class="file-name">logs.zip</span>
+                            </div>
+                        </td>
+                        <td class="col-date">01.01.2024 12:00</td>
+                        <td class="col-type">zip</td>
+                        <td class="col-size">5 байт</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+    <!-- !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! -->
+    <div id="tutorialModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Обучение</h2>
+                <button class="close-btn" onclick="closeTutorial()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="stepContent" class="step-text">
+                    <!-- Содержимое шагов будет заполнено позднее -->
+                </div>
+            </div>
+            <div class="step-indicator">
+                <span id="currentStep">1</span> из <span id="totalSteps">4</span>
+            </div>
+            <div class="modal-footer">
+                <button id="prevBtn" class="modal-btn prev-btn" onclick="prevStep()">Назад</button>
+                <button id="nextBtn" class="modal-btn next-btn" onclick="nextStep()">Далее</button>
+                <button id="finishBtn" class="modal-btn finish-btn" onclick="closeTutorial()"
+                    style="display: none;">Начать задание</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        const tutorialSteps = [
+            "Добро пожаловать в задание 1!",
+            "В этом задании вам нужно проанализировать предоставленный файл.",
+            "Скачайте файл, изучите его содержимое и введите ответ в поле ниже.",
+            "После завершения нажмите кнопку 'Отправить' для проверки решения."
+        ];
+        let currentStep = 0;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Всегда показываем модальное окно для тестирования
+            showTutorial();
+
+            // В реальном приложении используйте эту проверку:
+            // const tutorialShown = localStorage.getItem('task1_tutorial_shown');
+            // if (!tutorialShown) {
+            //     showTutorial();
+            //     localStorage.setItem('task1_tutorial_shown', 'true');
+            // }
+        });
+
+        function showTutorial() {
+            console.log('Показываем модальное окно'); // Для отладки
+            const modal = document.getElementById('tutorialModal');
+            if (modal) {
+                modal.style.display = 'flex';
+                updateStepContent();
+            } else {
+                console.error('Элемент модального окна не найден');
+            }
+        }
+
+        function closeTutorial() {
+            const modal = document.getElementById('tutorialModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+        window.onclick = function (event) {
+            const modal = document.getElementById('tutorialModal');
+            if (event.target === modal) {
+                closeTutorial();
+            }
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeTutorial();
+            }
+        });
+
+        function updateStepContent() {
+            const stepContent = document.getElementById('stepContent');
+            const currentStepElement = document.getElementById('currentStep');
+            const totalStepsElement = document.getElementById('totalSteps');
+
+            if (stepContent && currentStepElement && totalStepsElement) {
+                stepContent.textContent = tutorialSteps[currentStep];
+                currentStepElement.textContent = currentStep + 1;
+                totalStepsElement.textContent = tutorialSteps.length;
+
+                // Управление видимостью кнопок
+                const prevBtn = document.getElementById('prevBtn');
+                const nextBtn = document.getElementById('nextBtn');
+                const finishBtn = document.getElementById('finishBtn');
+
+                // if (prevBtn) prevBtn.style.display = currentStep > 0 ? 'block' : 'none';
+                if (prevBtn) {
+                    if (currentStep === 0) {
+                        prevBtn.style.display = 'none'; // Скрываем на первом шаге
+                    } else {
+                        prevBtn.style.display = 'block'; // Показываем на остальных шагах
+                    }
+                }
+
+                if (nextBtn && finishBtn) {
+                    if (currentStep === tutorialSteps.length - 1) {
+                        nextBtn.style.display = 'none';
+                        finishBtn.style.display = 'block';
+                    } else {
+                        nextBtn.style.display = 'block';
+                        finishBtn.style.display = 'none';
+                    }
+                }
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < tutorialSteps.length - 1) {
+                currentStep++;
+                updateStepContent();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateStepContent();
+            }
+        }
+
+        function downloadFile() {
+            window.location.href = "/block1/download/";
+        }
+
+        function downloadZipFile() {
+            window.location.href = "/block1/download_zip/";
+        }
+
+    </script>
+
+</body>
+
+</html>

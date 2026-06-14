@@ -1,0 +1,95 @@
+x-secure-defaults: &secure_defaults
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 500m
+  cpus: 1.5
+
+services:
+
+  file-generator:
+    container_name: file-generator-v${LIGHT_PT_ITERATION}
+    build:
+      context: ${PROJECT_ROOT}/task1/file-generator
+    volumes:
+      - shared-data:/app/dynamic_files
+    environment:
+      - TARGET_DIR=/app/dynamic_files/
+      - ZIP_PASSWORD=${ZIP_PASSWORD}
+      - ANSWER_LOGIN_5=${ANSWER_LOGIN_5}
+    command: ["--count", "5"]
+  first-pt-container:
+    <<: *secure_defaults
+    build: ${PROJECT_ROOT}/task1
+    image: pentest-b-f-first-pt-container:latest
+    container_name: first-pt-container-v${LIGHT_PT_ITERATION}
+    read_only: true
+    tmpfs:
+     - /tmp
+    environment:
+          - SKEY=${SKEY_1}
+          - DEBUG=${DEBUG_1}
+          - ALLOWED_HOSTS=${ALLOWED_HOSTS_1}
+          - FIRST_ANSWER=${TASK1_ANSWER}
+          - TASK_5_COUNT=5
+    labels:
+      service: "first-pt-container"
+    volumes:
+      - shared-data:/app/dynamic_files:ro 
+    depends_on:
+      file-generator:
+        condition: service_completed_successfully
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    ports:
+        # позже для nginx
+      - "${FIRST_PT_PORT}:8001"
+    networks:
+      - first_pt_network
+
+  fifth-pt-container:
+    <<: *secure_defaults
+    build: ${PROJECT_ROOT}/task5/
+    container_name: fifth-pt-container-v${LIGHT_PT_ITERATION}
+    image: pentest-b-f-fifth-pt-container:latest
+    environment:
+      - SKEY=${SKEY_5}
+      - DEBUG=${DEBUG_5}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS_5}
+      - ZIP_PASSWORD=${ZIP_PASSWORD}
+    read_only: true
+    tmpfs:
+     - /tmp
+    labels:
+      service: "fifth-pt-container"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - fifth_pt_network
+    ports:
+        # позже для nginx
+      - "${FIFTH_PT_PORT}:8005"
+
+networks:
+  first_pt_network:
+    name: first_pt_network
+    driver: bridge
+    internal: ${INTERNAL_1}
+
+  fifth_pt_network:
+    name: fifth_pt_network
+    driver: bridge
+    internal: ${INTERNAL_5}
+
+
+volumes:
+  shared-data:

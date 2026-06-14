@@ -1,0 +1,167 @@
+x-secure-defaults: &secure_defaults
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 500m
+  cpus: 1.5
+
+services:
+  second-pt-container:
+    # <<: *secure_defaults
+    build:  ${PROJECT_ROOT}/task2/port2
+    # nginx dl
+    ports:
+      - "${HK_NET_ADDRESS}:${SECOND_PT_WRP_PORT}:8082"
+    container_name: second-pt-container-v${SECOND_PT_ITERATION}
+    restart: unless-stopped
+    environment:
+      - WORDPRESS_DB_HOST=${WORDPRESS_DB_HOST}
+      - WORDPRESS_DB_NAME=${WORDPRESS_DB_NAME}
+      - WORDPRESS_DB_USER=${WORDPRESS_DB_USER}  
+      - WORDPRESS_DB_PASSWORD=${WORDPRESS_DB_PASSWORD}   
+      - WORDPRESS_AUTH_KEY=${WORDPRESS_AUTH_KEY}
+      - WORDPRESS_SECURE_AUTH_KEY=${WORDPRESS_SECURE_AUTH_KEY}  
+      - WORDPRESS_LOGGED_IN_KEY=${WORDPRESS_LOGGED_IN_KEY}
+      - WORDPRESS_NONCE_KEY=${WORDPRESS_NONCE_KEY}
+      - WORDPRESS_AUTH_SALT=${WORDPRESS_AUTH_SALT}
+      - WORDPRESS_SECURE_AUTH_SALT=${WORDPRESS_SECURE_AUTH_SALT}  
+      - WORDPRESS_LOGGED_IN_SALT=${WORDPRESS_LOGGED_IN_SALT}
+      - WORDPRESS_NONCE_SALT=${WORDPRESS_NONCE_SALT} 
+      - HK_NET_ADDRESS=${HK_NET_ADDRESS}
+      - SECRET_CODE=${TASK2_SECRET_CODE}
+      - TASK2_ANSWER=${TASK2_ANSWER}
+    labels:
+      service: "second-pt-container"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/tmp
+      - /var/run/apache2
+      - /var/log/apache2
+      - /var/lock/apache2
+    depends_on:
+      second-bd-mysql:
+        condition: service_healthy
+    networks:
+      - second_pt_network
+
+  second-bd-mysql:
+    <<: *secure_defaults
+    build: ${PROJECT_ROOT}/task2_bd
+    container_name: second-bd-mysql-v${SECOND_PT_ITERATION}
+    environment:
+      - PT_ADDRESS=${PT_ADDRESS}
+      - MYSQL_DATABASE=${MYSQL_DATABASE} 
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD} 
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_PORT=${MYSQL_PORT}  
+    labels:
+      service: "second-bd-mysql"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+    networks:
+      - second_pt_network
+
+  etherpad-db:
+    #<<: *secure_defaults
+    image: postgres:15-alpine
+    environment:
+      - HK_NET_ADDRESS=${HK_NET_ADDRESS}
+      - HK_NET_ALLOWED_HOSTS=${HK_NET_ALLOWED_HOSTS}
+      - POSTGRES_USER=${POSTGRES_USER_2} 
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD_2}
+      - POSTGRES_DB=${POSTGRES_DB_2} 
+      - POSTGRES_INITDB_ARGS=--auth-host=md5 --auth-local=md5 --encoding=UTF8
+    container_name: etherpad-db-v${SECOND_PT_ITERATION}
+    labels:
+      service: "etherpad-db"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+    networks:
+      - second_pt_network
+    ports:
+      - 8888:5432
+    restart: always
+    volumes:
+      - etherpad_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "etherpad"]
+      timeout: 10s
+      retries: 10
+
+  etherpad-app:
+    #<<: *secure_defaults
+    build: ${PROJECT_ROOT}/task2/port1
+    container_name: etherpad-app-v${SECOND_PT_ITERATION}
+    restart: always
+    ports:
+        # позже для nginx
+      - "${HK_NET_ADDRESS}:${SECOND_PT_ETH_PORT}:9001"
+    labels:
+      service: "etherpad-app"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - second_pt_network
+    environment:
+      - HK_NET_ADDRESS=${HK_NET_ADDRESS}
+      - HK_NET_ALLOWED_HOSTS=${HK_NET_ALLOWED_HOSTS}
+      - INIT_PAD_version_info="Этот инстанс собран для итерации v${SECOND_PT_ITERATION}"
+      - POSTGRES_USER=${POSTGRES_USER_2} 
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD_2}
+      - POSTGRES_DB=${POSTGRES_DB_2} 
+    depends_on:
+      etherpad-db:
+        condition: service_healthy
+
+  
+
+networks:
+  second_pt_network:
+    name: second_pt_network
+    driver: bridge
+    # позже для nginx
+    internal: ${INTERNAL_2}
+volumes:
+  etherpad_data:

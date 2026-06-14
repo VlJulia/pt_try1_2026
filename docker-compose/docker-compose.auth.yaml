@@ -1,0 +1,241 @@
+x-secure-defaults: &secure_defaults
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 1000m
+  cpus: 10
+
+services:
+  core-redis: 
+    <<: *secure_defaults
+    image: redis:7
+    container_name: core-redis
+    restart: always
+    labels:
+      service: "core-redis"   
+    logging:
+      driver: json-file
+      options:
+        labels: "service"         
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s 
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+    networks:
+      - core_network
+
+  core-worker:
+    <<: *secure_defaults
+    container_name: core-worker
+    build: ${PROJECT_ROOT}/core
+    command: celery -A pentest_config worker -l info
+    labels:
+      service: "core-worker"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      - core-redis
+    networks:
+      - core_network
+
+  core-beat:
+    <<: *secure_defaults
+    container_name: core-beat
+    build: ${PROJECT_ROOT}/core
+    command: celery -A pentest_config beat -l info
+    tmpfs:
+      - /tmp
+    labels:
+      service: "core-beat"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      - core-redis
+    networks:
+      - core_network
+
+  core-container:
+    #<<: *secure_defaults
+    build: ${PROJECT_ROOT}/core
+    container_name: core-container
+    read_only: true
+    tmpfs:
+     - /tmp
+    environment:
+      - SECRET_KEY=${SECRET_KEY_CORE}
+      - DEBUG=${DEBUG_CORE}
+      - PT_ADDRESS=${PT_ADDRESS_CORE}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS_CORE}
+      - JWT_KEY_CORE=${JWT_KEY_CORE}
+      - TASK1_ANSWER=${TASK1_ANSWER}
+      - TASK2_ANSWER=${TASK2_ANSWER}
+      - TASK3_ANSWER=${TASK3_ANSWER}
+      - TASK1_ANSWER_OLD=${TASK1_ANSWER_OLD}
+      - TASK2_ANSWER_OLD=${TASK2_ANSWER_OLD}
+      - TASK3_ANSWER_OLD=${TASK3_ANSWER_OLD}
+      - ZIP_PASSWORD=${ZIP_PASSWORD}
+      - TASK8_TIME_LIMIT=${TASK8_TIME_LIMIT}
+      - DB_NAME=${LOGIN_DB_NAME}
+      - DB_USER=${LOGIN_DB_USER}
+      - DB_PASSWORD=${LOGIN_DB_PASSWORD}
+      - DB_HOST=${LOGIN_DB_HOST}
+      - FINAL_ANSWER=${FINAL_ANSWER}
+    labels:
+      service: "core-container"
+    ports:
+      - "127.0.0.1:8099:8000"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      core-db:
+        condition: service_healthy
+    networks:
+      - login_network
+      - core_network
+      - pentest_network
+      
+
+  core-db:
+    <<: *secure_defaults
+    image: postgres:17
+    container_name: core-db
+    restart: always
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER_CORE}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD_CORE}
+      - POSTGRES_DB=${POSTGRES_DB_CORE}
+    volumes:
+      - bd_core:/var/lib/postgresql/data
+    labels:
+      service: "core-db"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U core_user -d core_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s 
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+    networks:
+      - core_network
+
+  login-container:
+    #<<: *secure_defaults
+    read_only: true
+    tmpfs:
+     - /tmp
+    build: ${PROJECT_ROOT}/login_container
+    image: pentest-b-f-login-container:latest
+    container_name: login-container
+    environment:
+      - SKEY=${SECRET_KEY_LOGIN}
+      - DEBUG=${DEBUG_LOGINC}
+      - PT_ADDRESS=${PT_ADDRESS_LOGIN}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS_LOGIN}
+      - JWT_KEY=${JWT_KEY_LOGINC}
+      - ORCHESTRATOR_URL=http://orchestrator:8001
+      - DB_NAME=${LOGIN_DB_NAME}
+      - DB_USER=${LOGIN_DB_USER}
+      - DB_PASSWORD=${LOGIN_DB_PASSWORD}
+      - DB_HOST=${LOGIN_DB_HOST}
+      - TASK3_ANSWER_OLD=${TASK3_ANSWER_OLD}
+      - TASK1_ANSWER=${TASK1_ANSWER}
+      - LIGHT_PT_ITERATION=${LIGHT_PT_ITERATION}
+      - SECOND_PT_ITERATION=${SECOND_PT_ITERATION}
+      - EIGHT_PT_ITERATION=${EIGHT_PT_ITERATION}
+    labels:
+      service: "login-container"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      - core-container
+      - login-redis
+    networks:
+      - login_network
+    # nginx dl
+    ports:
+      - "${LOGIN_PT_PORT}:8000"
+
+  login-redis:
+    <<: *secure_defaults
+    image: redis:7
+    container_name: login-redis
+    restart: always
+    labels:
+      service: "login-redis"   
+    logging:
+      driver: json-file
+      options:
+        labels: "service"         
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s 
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+    networks:
+      - login_network
+
+
+
+
+networks:
+  pentest_network:
+    name: pentest_network
+    driver: bridge
+
+  login_network:
+    name: login_network
+    driver: bridge
+    external: false
+
+  core_network:
+    name: core_network
+    driver: bridge
+    internal: true
+
+  
+
+
+volumes:
+  bd_core:

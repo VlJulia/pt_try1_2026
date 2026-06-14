@@ -1,0 +1,128 @@
+[
+  {
+    "model": "data_service.documents",
+    "pk": 1,
+    "fields": {
+      "name": "Финансовый отчет 4 квартал.docx",
+      "type": "DOCX",
+      "size": "2.4 MB",
+      "uploadedBy": "Михаил Петров",
+      "uploadedAt": "2026-03-01",
+      "category": "Финансы",
+      "is_secret": false,
+      "file": "documents/Финансовый отчет 4 квартал.docx"
+    }
+  },
+  {
+    "model": "data_service.documents",
+    "pk": 2,
+    "fields": {
+      "name": "Предложение по проекту.docx",
+      "type": "DOCX",
+      "size": "1.2 MB",
+      "uploadedBy": "Анна Смирнова",
+      "uploadedAt": "2026-03-03",
+      "category": "Проекты",
+      "is_secret": false,
+      "file": "documents/Предложение по проекту.docx"
+    }
+  },
+  {
+    "model": "data_service.documents",
+    "pk": 3,
+    "fields": {
+      "name": "Протокол совещания.docx",
+      "type": "DOCX",
+      "size": "856 KB",
+      "uploadedBy": "Admin User",
+      "uploadedAt": "2026-03-05",
+      "category": "Совещания",
+      "is_secret": false,
+      "file": "documents/Протокол совещания.docx"
+    }
+  },
+  {
+    "model": "data_service.documents",
+    "pk": 9,
+    "fields": {
+      "name": "Протокол совещания-2.docx",
+      "type": "DOCX",
+      "size": "856 KB",
+      "uploadedBy": "Admin User",
+      "uploadedAt": "2026-03-05",
+      "category": "Совещания",
+      "is_secret": false,
+      "file": "documents/Протокол совещания-2.docx"
+    }
+  },
+  {
+    "model": "data_service.documents",
+    "pk": 4,
+    "fields": {
+      "name": "Справочник сотрудника.pdf",
+      "type": "PDF",
+      "size": "3.2 MB",
+      "uploadedBy": "Admin User",
+      "uploadedAt": "2026-02-15",
+      "category": "HR",
+      "is_secret": false,
+      "file": "documents/Справочник сотрудника.pdf"
+    }
+  },
+  {
+    "model": "data_service.documents",
+    "pk": 5,
+    "fields": {
+      "name": "Технические спецификации.docx",
+      "type": "DOCX",
+      "size": "1.8 MB",
+      "uploadedBy": "Дмитрий Иванов",
+      "uploadedAt": "2026-03-04",
+      "category": "Техническая",
+      "is_secret": false,
+      "file": "documents/Технические спецификации.docx"
+    }
+  },
+  {
+    "model": "data_service.documents",
+    "pk": 6,
+    "fields": {
+      "name": "Бюджет на 2026.xlsx",
+      "type": "XLSX",
+      "size": "3.5 MB",
+      "uploadedBy": "Михаил Петров",
+      "uploadedAt": "2026-02-20",
+      "category": "Финансы",
+      "is_secret": false,
+      "file": "documents/Бюджет на 2026.xlsx"
+    }
+  },
+  {
+    "model": "data_service.documents",
+    "pk": 7,
+    "fields": {
+      "name": "Договор с поставщиком.docx",
+      "type": "DOCX",
+      "size": "1.1 MB",
+      "uploadedBy": "Анна Смирнова",
+      "uploadedAt": "2026-03-02",
+      "category": "Юридические",
+      "is_secret": false,
+      "file": "documents/supplier_contract.pdf"
+    }
+  },
+  {
+    "model": "data_service.documents",
+    "pk": 8,
+    "fields": {
+      "name": "Секретный протокол.pdf",
+      "type": "PDF",
+      "size": "856 KB",
+      "uploadedBy": "Admin User",
+      "uploadedAt": "2026-03-05",
+      "category": "Совещания",
+      "is_secret": true,
+      "file": "documents/protokol.pdf"
+    }
+  }
+]

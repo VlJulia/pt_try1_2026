@@ -1,0 +1,31 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Авторизация</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body>
+    <div class="login-form">
+        <h2 class="form-title">Введите данные</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <input type="text" name="send_uuid" placeholder="Token" required>
+            </div>
+            <div class="auth-buttons-container">
+                <button id="enter">Войти</button>
+                <a href="register" class="button-link">Я новый пользователь</a>
+                <a href="leaderboard/" class="button-link">Таблица лидеров</a>
+            </div>
+
+        </form>
+    </div>
+</body>
+
+</html>

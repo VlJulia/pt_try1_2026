@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Таблица лидеров</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'account.css' %}">
+</head>
+
+<body>
+    <div class="account-container">
+        <div class="user-info">
+            <h1 class="user-name">Таблица лидеров</h1>
+        </div>
+        <div class="tasks-container">
+            <table class="tasks-table">
+                <thead>
+                    <tr>
+                        <th>Position</th>
+                        <th>Name</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in players %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td class="token-cell">{{player.user_name}}</td>
+                        <td>{{player.time}}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3">Пока нет игроков</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+                           

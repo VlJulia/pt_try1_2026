@@ -1,0 +1,35 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <div class="login-form">
+        {% if is_registered == False %}
+        <h2 class="form-title">Введите ваше имя</h2>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                {% if is_registered == False %}
+                    <input type="text" name="username" placeholder="Ваше имя" required>
+                    </div>
+                    <button>Создать токен</button>
+                {% endif %}
+                {% if token %}
+                <p>Ваш токен: {{ token }}</p>
+                {% endif %}
+            <!-- </div> -->
+            <!-- <div class="form-buttons"> -->
+                  <a href='/' class="button-link">OK</a>
+            <!-- </div> -->
+        </form>
+    </div>
+
+</body>
+</html>

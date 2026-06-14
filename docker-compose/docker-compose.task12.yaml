@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  task_12:
+    build: 
+      context: ${PROJECT_ROOT}/task12/temp
+      args:
+        - TASK_12_PASSWORD=${TASK_12_PASSWORD}
+        - TASK_12_NAME=${TASK_12_NAME}
+    container_name: task_12-${USER}
+    ports:
+      - "${PT_PORT_12}:8000"
+      - "${PT_SSH_PORT_12}:22"
+    environment:
+      - USER=${USER}
+      - FLAG=${TASK_12_ANS}
+    restart: "no"
+    volumes:
+      - type: volume
+        source: shared-data_12     
+        target: /app/files  
+        volume:
+          subpath: test_lab_12_${VOLUME_NAME}
+    # настройки ограничений ресурсов поправить позже !
+    deploy:
+      resources:
+        limits:
+          cpus: '0.04'   
+          memory: 512M   
+        reservations:
+          memory: 124M    
+          
+    memswap_limit: 768M    
+
+volumes:
+  shared-data_12:
+    external: true

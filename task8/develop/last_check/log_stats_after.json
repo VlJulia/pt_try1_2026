@@ -1,0 +1,13 @@
+{
+    "timestamp": "2026-05-08T15:35:31+03:00",
+    "container": "ctf-log-container",
+    "access.log": {
+        "lines": 1579,
+        "mtime": 1778243716,
+        "player_ip_found": true
+    },
+    "error.log": {
+        "lines": 14,
+        "mtime": 1778224140
+    }
+}

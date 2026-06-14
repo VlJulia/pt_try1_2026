@@ -1,0 +1,11 @@
+asgiref==3.10.0
+Django==4.2.26
+dotenv==0.9.9
+python-dotenv==1.2.1
+sqlparse==0.5.3
+tzdata==2025.2
+djangorestframework
+whitenoise
+psycopg2-binary==2.9.9
+gunicorn==21.2.0
+requests==2.31.0

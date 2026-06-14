@@ -1,0 +1,214 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'account.css' %}">
+    <link rel="stylesheet" href="{% static 'modal.css' %}">
+    <script src="{% static 'account.js' %}"></script>
+    <script src="{% static 'modalManager.js' %}"></script>
+</head>
+
+<body>
+    <div class="account-container">
+        <div class="user-info">
+            <h1 class="user-name">{{ name }}</h1>
+        </div>
+        <div class="tasks-container">
+            <table class="tasks-table">
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Token</th>
+                        <th>Link</th>
+                        <th>Refresh</th>
+                    </tr>
+                </thead>
+                <tbody>
+            {% for task in tasks %}
+            <tr>
+                <td>{{ task.id_task }}</td>
+                <td class="token-cell">{{ task.task_uuid }}</td>
+                
+                {% if task.id_task == 3 %}
+                <td class="link-cell" id="task8-action-cell" data-task-id="{{ task.id_task }}" data-task-uuid="{{ task.task_uuid }}">
+                    <form method="POST" action="{% url 'create_task_8' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="task_token" value="{{ task.task_uuid }}">
+                        <button type="submit">Начать задание</button>
+                    </form>
+                </td>
+                <td id="task8-refresh-cell">
+                    <form method="POST" action="{% url 'refresh_token' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="id_task" value="{{ task.id_task }}">
+                        <input type="hidden" name="task_token" value="{{ task.task_uuid }}">
+                        <button type="submit" class="refresh-btn">Обновить</button>
+                    </form>
+                </td>
+                {% elif  task.id_task == 4 %}
+                <td class="link-cell" id="task9-action-cell" data-task-id="{{ task.id_task }}" data-task-uuid="{{ task.task_uuid }}">
+                    <form method="POST" action="{% url 'create_task_9' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="task_token" value="{{ task.task_uuid }}">
+                        <button type="submit">Начать задание</button>
+                    </form>
+                </td>
+                <td id="task9-refresh-cell">
+                    <form method="POST" action="{% url 'refresh_token' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="id_task" value="{{ task.id_task }}">
+                        <input type="hidden" name="task_token" value="{{ task.task_uuid }}">
+                        <button type="submit" class="refresh-btn">Обновить</button>
+                    </form>
+                </td>
+                {% else %}
+                <td class="link-cell">
+                    <form method="POST" action="{% url 'redirect_to_task' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="id_task" value="{{ task.id_task }}">
+                        <input type="hidden" name="task_token" value="{{ task.task_uuid }}">
+                        <button type='submit'>Перейти к заданию</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="POST" action="{% url 'refresh_token' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="id_task" value="{{ task.id_task }}">
+                        <input type="hidden" name="task_token" value="{{ task.task_uuid }}">
+                        <button type="submit" class="refresh-btn">Обновить</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+
+            </table>
+        </div>
+        {% if user_level != 5  %}
+        <form method="POST" action="{% url 'user_lvl_up' %}" class="center-form">
+            {% csrf_token %}
+            <div class="answer_div">
+                {% if user_level == 2 %}
+                <p>Введите пароль от архива<p>
+                {% endif %}
+                <input name = "answer" class="answer_name">
+                <button type= "submit" class="answer_button">Ввести ответ</button>
+            </div>
+        </form>
+        {% endif %}
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</body>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if modal1 %}
+        window.showModal(
+            "Новый доступ",
+            "<p>Обнаруженный адрес вёл во внутреннюю сеть компании — туда, куда у обычного сотрудника нет доступа. Но у вас, как у нового владельца учётки Марка, и с правами аналитика ИБ… доступ был.<br><br>Вы перевели дыхание. «Марк что-то прятал. Или готовил путь для кого-то. Теперь этот путь мой».<br><br>Вы открыли терминал и ввели адрес.</p>",
+            () => {
+            }
+        );
+        {% endif %}
+        {% if modal2 %}
+        window.showModal(
+            "Лабиринт",
+            "<p>Переходя по цепочке адресов, вы чувствовали, как внутри нарастает тревога. Это не было случайным набором серверов. Кто-то намеренно выстроил этот маршрут — как полосу препятствий. Или как лабиринт, который должен пройти только тот, кто знает, что ищет.</p>",
+            () => {
+            }
+        );
+        {% endif %}
+        {% if modal3 %}
+        window.showModal(
+            "Спрятанное и найденное",
+            "<p>На последнем узле вы нашли файлы. Множество страниц текста, таблиц и ссылок.<br><br>Вы прочитали их и замерли.<br><br>На первый взгляд это были обычные документы. Но при их прочтении можно заметить, что многие цифры не сходились, а выделенные финансы оседали где-то в карманах начальников, минуя назначенные объекты.<br><br>«Они воруют. Не мелочами — миллионами. И прикрываются своей должностью», — вы откинулись на спинку кресла.<br><br>Перед вами встал вопрос: что с этим делать? Отнести генеральному? Сообщить в полицию? Или тихо положить документы обратно и притворься, что ничего не видели?<br><br>Вы закрыли ноутбук и решили подумать до утра.</p>",
+            () => {
+            }
+        );
+        {% endif %}
+        {% if modal4 %}
+        window.showModal(
+            "Ловушка",
+            "<p>Вы обнаружили доказательства, что Марк имел доступ к закрытым документам компании задолго до увольнения.<br><br>Но что-то пошло не так. Видимо, когда вы заходили под его старой учёткой, система безопасности зафиксировала активность. Только вот служба безопасности решила, что это вернулся сам Марк — бывший сотрудник, который пытается снова выкрасть данные.<br><br>На следующий день вас вызывает начальник департамента безопасности. Тот самый, о ком вы нашли подозрительные данные.<br><br>Вы входите в кабинет. Он не выглядит злым — скорее, озабоченным. — Садись, — кивает он. — У меня к тебе дело. Как аналитика.</p>",
+            () => {
+                window.showModal(
+                    "Разговор с начальником",
+                    "<p>Вы садитесь. Он поворачивает монитор — на нём лог доступа с вашим недавним IP (только вот босс, не знает, что это ваш).<br><br>— Видишь? Марк снова лезет в систему. Я думал, мы от него избавились, но этот крысёныш не унимается. Но мне нужны доказательства. Не просто «он заходил». Нужно, чтобы его посадили.<br><br>Он наклоняется ближе. — Ты хороший специалист. Я даю тебе карт-бланш. Найди всё, что сможешь, на этого Марка. Справишься — получишь премию и повышение. Откажешься — я найду другого, но тогда ты потеряешь моё доверие.<br><br>Он протягивает вам пропуск с расширенными полномочиями. — Приступай сегодня. И чтобы никто не знал.</p>",
+                    () => {
+                        window.showModal(
+                            "Ловушка захлопывается",
+                            "<p>Вы берёте пропуск. Выходите из кабинета. В голове только одна мысль: «Он просит меня найти то, что я сам уже нашёл».<br><br>Вы вернулись в открытое пространство офиса. Чтобы замести следы своего проникновения под учёткой Марка, нужно удалить сам факт того, что кто-то их вообще смотрел. А для этого нужен доступ к чужому компьютеру.<br><br>Вы прохаживаетесь между столами, делая вид, что ищете свободный принтер. Ваш взгляд падает на Алексей, системного администратора. Он сидит, уткнувшись в монитор, и с горечью помешивает остывший кофе.</p>",
+                            () => {
+                                window.showModal(
+                                    "Возможность",
+                                    "<p>— ...и тут мне этот ваш отдел безопасности, — бубнит он, даже не поднимая головы, когда вы садитесь напротив. — Внезапная проверка, говорят. У них там паранойя из-за этого Марка?<br><br>Он подносит кружку к губам, делает большой глоток, и вдруг его лицо бледнеет.<br><br>— О-о-ой… — он хватается за живот. — Кажется, тот кофе из автомата был с сюрпризом… Ты извини, я сейчас.<br><br>Он резко встаёт и почти бегом направляется к туалету. Вы остаётесь один перед его рабочим столом. На экране — та самая панель администрирования. Пульс ускоряется. Вы медленно пересаживаетесь в его кресло, кладёте руки на клавиатуру.</p>",
+                                    () => {
+                                        window.showModal(
+                                            "Предупреждение",
+                                            "<p>Внимание! У вас будет ограниченное время, пока Алексей не вернулся. Успейте удалить все записи о вашем входе под учёткой Марка и о просмотре компрометирующих документов. Система ведёт журнал действий — если оставите хотя бы одну строку, вас вычислят.</p>",
+                                            () => {
+                                            }
+                                        );
+                                    }
+                                );
+                            }
+                        );
+                    }
+                );
+            }
+        );
+        {% endif %}
+
+        {% if modal5 %}
+        window.showModal(
+            "Время выбора",
+            "<p>Вы сделали то, что от вас требовал начальник. Собрали «компромат» на Марка — тот, который на самом деле обвинял невиновного. Удалили настоящие следы его деятельности. Подготовили отчёт.<br><br>Босс остался доволен.<br><br>— Хорошая работа, — сказал он, просматривая файлы. — Я знал, что на тебя можно положиться.<br><br>В тот же вечер на вашу карту пришла сумма, равная вашей годовой зарплате.<br><br>Вы сидите в пустом офисе. За окном темнеет. На столе — открытый ноутбук. В памяти — два лица: довольный босс и призрачный Марк, который всё это время был прав.<br><br>В телефоне мигает сообщение. Таймер обратного отсчёта? Нет. Просто строка:<br><br>«Время вышло. Кто ты?»<br><br>Вы делаете выбор.</p>",
+            () => {
+            }
+        );
+        {% endif %}
+        initializeAccountPage({
+            actionCellId: "task8-action-cell",
+            refreshCellId: "task8-refresh-cell",
+            startTimeStr: "{{ start_task_time_8|default:'' }}",
+            timeLimitMinutes: parseInt("{{ task_time_limit_minutes|default:0 }}"),
+            csrfToken: "{{ csrf_token }}",
+            createTaskUrl: "{% url 'create_task_8' %}",
+            deleteTaskUrl: "{% url 'delete_task_8' %}",
+            refreshTokenUrl: "{% url 'refresh_token' %}",
+            redirectToTaskUrl: "{% url 'redirect_to_task' %}"
+        });
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeAccountPage({
+            actionCellId: "task9-action-cell",
+            refreshCellId: "task9-refresh-cell",
+            startTimeStr: "{{ start_task_time_9|default:'' }}",
+            timeLimitMinutes: parseInt("{{ task_time_limit_minutes|default:0 }}"),
+            csrfToken: "{{ csrf_token }}",
+            createTaskUrl: "{% url 'create_task_9' %}",
+            deleteTaskUrl: "{% url 'delete_task_9' %}",
+            refreshTokenUrl: "{% url 'refresh_token' %}",
+            redirectToTaskUrl: "{% url 'redirect_to_task' %}"
+        });
+    });
+</script>
+
+
+
+
+</html>

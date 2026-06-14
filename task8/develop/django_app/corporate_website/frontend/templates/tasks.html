@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задачи | Корпоративный портал</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+
+</head>
+<body class="flex h-screen">
+    <aside class="sidebar w-64">
+        <div class="sidebar-header">
+            <h1>Корпоративный портал</h1>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard/" class="nav-link">Дашборд</a>
+            <a href="/tasks/" class="nav-link active">Задачи</a>
+            <a href="/chat/" class="nav-link">Чат</a>
+            <a href="/documents/" class="nav-link">Документы</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div id="userAvatar" class="avatar">{{request.user.avatar}}</div>
+                <div class="user-details">
+                    <p id="userName" class="user-name">{{request.user.name}}</p>
+                    <p id="userEmail" class="user-email">{{request.user.username}}</p>
+                </div>
+            </div>
+            <button id="logoutBtn" class="logout-btn">Выйти</button>
+        </div>
+    </aside>
+
+    <main class="main-content space-y-8">
+        <div>
+            <h1 class="page-title">Task Manager</h1>
+            <p class="page-subtitle">Organize and track your work</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Add New Task</h2>
+            </div>
+            <div class="card-content">
+                <form id="addTaskForm" class="flex gap-2">
+                    <input type="text" id="newTaskTitle" placeholder="Enter task title..." class="form-input flex-1" required>
+                    <button type="submit" class="btn-primary">Add Task</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Active Tasks (<span id="activeCount">0</span>)</h2>
+                </div>
+                <div id="activeTasksContainer" class="card-content space-y-3"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Completed Tasks (<span id="completedCount">0</span>)</h2>
+                </div>
+                <div id="completedTasksContainer" class="card-content space-y-3"></div>
+            </div>
+        </div>
+    </main>
+    <script src="{% static 'tasks.js' %}"></script>
+</body>
+</html>

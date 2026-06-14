@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Документы | Корпоративный портал</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body class="flex h-screen">
+    <aside class="sidebar w-64">
+        <div class="sidebar-header"><h1>Корпоративный портал</h1></div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard/" class="nav-link">Дашборд</a>
+            <a href="/tasks/" class="nav-link">Задачи</a>
+            <a href="/chat/" class="nav-link">Чат</a>
+            <a href="/documents/" class="nav-link active">Документы</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div id="userAvatar" class="avatar">{{request.user.avatar}}</div>
+                <div class="user-details">
+                    <p id="userName" class="user-name">{{request.user.name}}</p>
+                    <p id="userEmail" class="user-email">{{request.user.username}}</p>
+                </div>
+            </div>
+            <button id="logoutBtn" class="logout-btn">Выйти</button>
+        </div>
+    </aside>
+
+    <main class="main-content space-y-8">
+        <div>
+            <h1 class="page-title">Документы</h1>
+            <p class="page-subtitle">Управление документами компании</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab-list">
+                <button id="tabDocuments" class="tab active">Все документы</button>
+                <button id="tabAccess" class="tab">Запросы доступа (<span id="pendingCount">0</span>)</button>
+            </div>
+        </div>
+
+        <div id="documentsView">
+            <div class="card">
+                <div class="card-content">
+                    <div class="flex gap-4">
+                        <div class="search-wrapper flex-1">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            <input type="text" id="searchDocs" placeholder="Поиск документов..." class="search-input">
+                        </div>
+                        <button id="uploadBtn" class="btn-primary">Загрузить</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="categoryFilter" class="category-filter"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Все документы (<span id="documentsCount">0</span>)</h2>
+                </div>
+                <div id="documentsList" class="card-content space-y-2"></div>
+            </div>
+        </div>
+
+        <div id="accessView" style="display: none;">
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Мои запросы (<span id="outgoingCount">0</span>)</h2></div>
+                <div id="outgoingRequests" class="card-content space-y-3"></div>
+            </div>
+            <div class="card mt-6">
+                <div class="card-header"><h2 class="card-title">Входящие запросы (<span id="incomingCount">0</span>)</h2></div>
+                <div id="incomingRequests" class="card-content space-y-3"></div>
+            </div>
+        </div>
+    </main>
+    <script src="{% static 'documents.js' %}"></script>
+</body>
+</html>

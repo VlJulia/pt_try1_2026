@@ -1,0 +1,13 @@
+services:
+  rotator:
+    build: ./rotator
+    container_name: rotator
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./:/project:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: "no"   # ← не перезапускать
+
+volumes:
+  rotator_data:

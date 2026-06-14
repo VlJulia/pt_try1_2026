@@ -1,0 +1,49 @@
+services:
+  locust-master:
+      container_name: locust-master-container
+      image: locustio/locust
+      ports:
+      - "8089:8089"
+      volumes:
+        - ../locustfile.py:/home/locust/locustfile.py
+      command: -f /home/locust/locustfile.py --master
+      networks:
+        - pentest_network   
+  locust-worker:
+    image: locustio/locust
+    volumes:
+      - ../locustfile.py:/home/locust/locustfile.py
+    command: -f /home/locust/locustfile.py --worker --master-host locust-master
+    depends_on:
+      - locust-master
+    networks:
+      - pentest_network
+    deploy:
+      replicas: 4
+
+  owasp-zap:
+    image: zaproxy/zap-stable:latest
+    container_name: owasp_zap_gui
+    command: zap-webswing.sh
+    user: zap
+    ports:
+      - "8080:8080" 
+    environment:
+      - WEBSWING_USERNAME=admin
+      - WEBSWING_PASSWORD=admin123
+    volumes:
+      - zap_wrk:/home/zap/ZAP_WRK:rw
+    networks:
+      - pentest_network
+    restart: unless-stopped
+
+networks:
+  pentest_network:
+    external: true
+    name: pentest_network 
+  security_net:
+    driver: bridge
+
+volumes:
+  zap_wrk:
+    driver: local

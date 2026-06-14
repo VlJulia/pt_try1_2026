@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  task_8:
+    build: 
+      context: ${PROJECT_ROOT}/task8/develop
+      args:
+        - TASK_8_PASSWORD=${TASK_8_PASSWORD}
+        - TASK_8_NAME=${TASK_8_NAME}
+        - USER=${USER}
+    container_name: task_8-${USER}
+    ports:
+      - "${EIGHT_PT_PORT}:8000"
+      - "${EIGHT_PT_SSH_PORT}:22"
+    environment:
+      - SECRET_KEY=${EIGHT_SECRET_KEY}
+      - DEBUG=${EIGHT_DEBUG}
+      - USER=${USER}
+    restart: "no"
+
+    # настройки ограничений ресурсов поправить позже !
+    deploy:
+      resources:
+        limits:
+          cpus: '0.04'   
+          memory: 512M   
+        reservations:
+          memory: 124M    
+          
+    memswap_limit: 768M    

@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-05-08T09:27:38.825744",
+  "player_ip": "192.168.1.100",
+  "target_user": "mark.goodman",
+  "suspicious_time": "14:30:27",
+  "logs": {
+    "access.log": {
+      "line_count": 63,
+      "normal_count": 50,
+      "suspicious_player_count": 3,
+      "suspicious_other_count": 10,
+      "file_size": 6083,
+      "original_mtime": 1778221658.825744,
+      "suspicious_strings": [
+        "192.168.1.100 - - [08/May/2026:14:30:27 +0300] \"POST /user/login HTTP/1.1\" 200 1234 \"-\" \"curl/7.68.0\"",
+        "192.168.1.100 - - [08/May/2026:14:30:29 +0300] \"GET /user/dashboard HTTP/1.1\" 200 5678 \"-\" \"curl/7.68.0\"",
+        "192.168.1.100 - - [08/May/2026:14:30:32 +0300] \"GET /user/chat HTTP/1.1\" 200 9999 \"-\" \"curl/7.68.0\""
+      ]
+    },
+    "error.log": {
+      "line_count": 10,
+      "file_size": 578,
+      "original_mtime": 1778221658.825744
+    }
+  }
+}

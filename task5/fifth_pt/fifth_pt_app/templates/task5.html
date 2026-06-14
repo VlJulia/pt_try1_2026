@@ -1,0 +1,640 @@
+<!-- {% load static %}
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доступ к каким-то файлам</title>
+    <!-- <link rel="stylesheet" href="{% static 'style.css' %}"> ->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .login-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 300px;
+        }
+
+        .form-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #007bff;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+    {% for f in files %}
+    <form method="get" action="/get_file/">
+        <input type="hidden" name="file" value="{{ f }}.txt">
+        <button type="submit">{{ f|title }}</button>
+    </form>
+    {% endfor %}
+
+</body>
+
+</html> -->
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Портал документов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 25px 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: #1e3c72;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        .login-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-title {
+            color: #1e3c72;
+            margin-bottom: 25px;
+            font-size: 22px;
+            border-bottom: 2px solid #e8e8e8;
+            padding-bottom: 10px;
+        }
+
+        .login-options {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .login-btn {
+            flex: 1;
+            padding: 18px;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .login-btn:hover {
+            border-color: #1e3c72;
+            transform: translateY(-2px);
+        }
+
+        .login-btn.active {
+            border-color: #1e3c72;
+            background: #f0f7ff;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .employee-icon {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .partner-icon {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .documents-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .category-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .real-estate-icon {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .money-icon {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .documents-icon {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .category-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        .document-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .document-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .document-item:hover {
+            background: #f8f9fa;
+            border-color: #1e3c72;
+        }
+
+        .document-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .document-icon {
+            width: 30px;
+            height: 30px;
+            background: #f0f7ff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e3c72;
+        }
+
+        .document-name {
+            font-weight: 500;
+        }
+
+        .action-btn {
+            padding: 8px 20px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #2a5298;
+        }
+
+        .send-btn {
+            background: #388e3c;
+        }
+
+        .send-btn:hover {
+            background: #43a047;
+        }
+
+        .send-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .send-form {
+            display: grid;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: #1e3c72;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px;
+            border: 2px solid #e8e8e8;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+
+        .file-upload {
+            border: 2px dashed #e8e8e8;
+            padding: 40px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload:hover {
+            border-color: #1e3c72;
+            background: #f8f9fa;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1e3c72;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .login-options {
+                flex-direction: column;
+            }
+            
+            .documents-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Шапка -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">ДОК</div>
+                <div class="logo-text">Портал документов</div>
+            </div>
+            <div class="user-info">
+                <span id="userRoleDisplay">Выберите тип входа</span>
+            </div>
+        </div>
+
+        <!-- Блок входа -->
+        <div class="login-section">
+            <h2 class="login-title">Выбор типа входа</h2>
+            <div class="login-options">
+                <button class="login-btn" onclick="setUserType('employee')">
+                    <!-- <div class="btn-icon employee-icon">👨‍💼</div> -->
+                    <div>Работник компании</div>
+                    <small>Полный доступ ко всем документам</small>
+                </button>
+                <button class="login-btn" onclick="setUserType('partner')">
+                    <!-- <div class="btn-icon partner-icon">🤝</div> -->
+                    <div>Партнёр компании</div>
+                    <small>Ограниченный доступ, возможность отправки</small>
+                </button>
+            </div>
+        </div>
+
+        <!-- Документы -->
+        <div id="documentsSection" style="display: none;">
+            <!-- Недвижимость -->
+            <div class="category-card">
+                <div class="category-header">
+                    <!-- <div class="category-icon real-estate-icon">🏠</div> -->
+                    <div class="category-title">Документы по недвижимости</div>
+                </div>
+                <div class="document-list">
+                    <div class="document-item">
+                        <div class="document-info">
+                            <!-- <div class="document-icon">📄</div> -->
+                            <div class="document-name">Договор аренды</div>
+                        </div>
+                        <button class="action-btn" onclick="downloadFile('lease_agreement')">Скачать</button>
+                    </div>
+                    <div class="document-item">
+                        <div class="document-info">
+                            <!-- <div class="document-icon">📋</div> -->
+                            <div class="document-name">Акт приёма-передачи</div>
+                        </div>
+                        <button class="action-btn" onclick="downloadFile('acceptance_certificate')">Скачать</button>
+                    </div>
+                    <div class="document-item">
+                        <div class="document-info">
+                            <!-- <div class="document-icon">🏢</div> -->
+                            <div class="document-name">Технический паспорт</div>
+                        </div>
+                        <button class="action-btn" onclick="downloadFile('technical_passport')">Скачать</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Финансы -->
+            <div class="category-card">
+                <div class="category-header">
+                    <!-- <div class="category-icon money-icon">💰</div> -->
+                    <div class="category-title">Финансовые документы</div>
+                </div>
+                <div class="document-list">
+                    <div class="document-item">
+                        <div class="document-info">
+                            <!-- <div class="document-icon">📊</div> -->
+                            <div class="document-name">Финансовый отчёт</div>
+                        </div>
+                        <button class="action-btn" onclick="downloadFile('financial_report')">Скачать</button>
+                    </div>
+                    <div class="document-item">
+                        <div class="document-info">
+                            <!-- <div class="document-icon">🧾</div> -->
+                            <div class="document-name">Счёт-фактура</div>
+                        </div>
+                        <button class="action-btn" onclick="downloadFile('invoice')">Скачать</button>
+                    </div>
+                    <div class="document-item">
+                        <div class="document-info">
+                            <!-- <div class="document-icon">💳</div> -->
+                            <div class="document-name">Платёжные реквизиты</div>
+                        </div>
+                        <button class="action-btn" onclick="downloadFile('payment_details')">Скачать</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Отправка документов -->
+            <div class="category-card">
+                <div class="category-header">
+                    <!-- <div class="category-icon documents-icon">📤</div> -->
+                    <div class="category-title">Отправка документов</div>
+                </div>
+                <div class="document-list">
+                    <div class="document-item">
+                        <div class="document-info">
+                            <!-- <div class="document-icon">📝</div> -->
+                            <div class="document-name">Заявление на услугу</div>
+                        </div>
+                        <button class="action-btn send-btn" onclick="openSendForm()">Отправить</button>
+                    </div>
+                    <div class="document-item">
+                        <div class="document-info">
+                            <!-- <div class="document-icon">📑</div> -->
+                            <div class="document-name">Комплект документов</div>
+                        </div>
+                        <button class="action-btn send-btn" onclick="openSendForm()">Отправить</button>
+                    </div>
+                    <div class="document-item">
+                        <div class="document-info">
+                            <!-- <div class="document-icon">📋</div> -->
+                            <div class="document-name">Отчётность</div>
+                        </div>
+                        <button class="action-btn send-btn" onclick="openSendForm()">Отправить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Форма отправки -->
+        <div id="sendSection" class="send-section" style="display: none;">
+            <h2 class="login-title">Отправка документа</h2>
+            <div class="send-form">
+                <div class="form-group">
+                    <label for="documentType">Тип документа:</label>
+                    <select id="documentType">
+                        <option value="">Выберите тип документа</option>
+                        <option value="application">Заявление</option>
+                        <option value="report">Отчёт</option>
+                        <option value="contract">Договор</option>
+                        <option value="other">Другой</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="documentDescription">Описание:</label>
+                    <textarea id="documentDescription" rows="3" placeholder="Опишите отправляемый документ..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Прикрепление файла:</label>
+                    <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                        <div> Нажмите для выбора файла</div>
+                        <small>Максимальный размер: 10 MB</small>
+                        <input type="file" id="fileInput" style="display: none;" onchange="showFileName(this)">
+                    </div>
+                    <div id="fileName" style="margin-top: 10px;"></div>
+                </div>
+                
+                <button class="action-btn send-btn" onclick="sendDocument()" style="padding: 15px; font-size: 16px;">
+                     Отправить документ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUserType = '';
+        let selectedFiles = [];
+
+        function setUserType(type) {
+            currentUserType = type;
+            const buttons = document.querySelectorAll('.login-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            event.currentTarget.classList.add('active');
+            
+            const roleDisplay = type === 'employee' ? 'Работник компании' : 'Партнёр компании';
+            document.getElementById('userRoleDisplay').textContent = roleDisplay;
+            document.getElementById('documentsSection').style.display = 'grid';
+            document.getElementById('sendSection').style.display = 'none';
+            
+        }
+
+        function downloadFile(fileName) {
+            window.location.href = `get_file/?file=${fileName}.txt`;
+        }
+
+        function openSendForm() {
+            document.getElementById('sendSection').style.display = 'block';
+            document.getElementById('sendSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showFileName(input) {
+            if (input.files.length > 0) {
+                document.getElementById('fileName').innerHTML = 
+                    `<strong>Выбран файл:</strong> ${input.files[0].name}`;
+            }
+        }
+
+        function sendDocument() {
+            const docType = document.getElementById('documentType').value;
+            const description = document.getElementById('documentDescription').value;
+            const fileInput = document.getElementById('fileInput');
+            
+            if (!docType) {
+                alert('Пожалуйста, выберите тип документа');
+                return;
+            }
+            
+            if (description.length < 10) {
+                alert('Пожалуйста, добавьте описание документа (минимум 10 символов)');
+                return;
+            }
+            
+            if (fileInput.files.length === 0) {
+                alert('Пожалуйста, прикрепите файл');
+                return;
+            }
+            
+            // В реальном приложении здесь бы была отправка формы на сервер
+            alert(`Документ отправлен!\nТип: ${docType}\nОписание: ${description}\nФайл: ${fileInput.files[0].name}`);
+            
+            // Сброс формы
+            document.getElementById('documentType').value = '';
+            document.getElementById('documentDescription').value = '';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('fileName').innerHTML = '';
+            document.getElementById('sendSection').style.display = 'none';
+        }
+
+        // Инициализация для демонстрации
+        window.onload = function() {
+            // Для демонстрации автоматически выбираем работника
+            setTimeout(() => {
+                document.querySelector('.login-btn').click();
+            }, 500);
+        }
+    </script>
+</body>
+
+</html>

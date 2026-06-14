@@ -1,0 +1,193 @@
+x-secure-defaults: &secure_defaults
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  mem_limit: 500m
+  cpus: 1.5
+
+services:
+  nginx-container:
+    <<: *secure_defaults
+    build: ${PROJECT_ROOT}/gateway
+    container_name: nginx-container
+    #read_only: true
+    environment:
+      - HK_NET_ADDRESS=${HK_NET_ADDRESS}
+      - JWT_KEY=${JWT_KEY_CORE} 
+      - LIGHT_PT_ITR=${LIGHT_PT_ITERATION}
+      - SECOND_PT_ITR=${SECOND_PT_ITERATION}
+      - EIGHT_PT_ITR=${EIGHT_PT_ITERATION}
+    #tmpfs:
+    #  - /var/cache/nginx:uid=2000,gid=2000
+    #  - /var/run:uid=2000,gid=2000
+    ports:
+      - 80:80
+    labels:
+      service: "nginx-container"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    #depends_on: 
+      #- login-container
+      #- core-container
+      #- first-pt-container
+      #- second-pt-container
+      #- etherpad-app
+      #- fifth-pt-container
+    networks:
+      - pentest_network
+      - first_pt_network
+      - second_pt_network
+      - fifth_pt_network
+      - login_network
+      - logging_network
+
+  promtail:
+    <<: *secure_defaults
+    image: grafana/promtail:2.7.0
+    container_name: promtail-container
+    volumes:
+      - positions:/positions
+      - ${PROJECT_ROOT}/promtail-config.yaml:/etc/promtail/config.yaml
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/log:/var/log:ro
+    depends_on:
+      - nginx-container
+    command: -config.file=/etc/promtail/config.yaml
+    labels:
+      service: "promtail-container"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - logging_network
+
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter
+    command:
+      - --nginx.scrape-uri=http://nginx-container/nginx_status
+    container_name: nginx-exporter-container
+    labels:
+      service: "nginx-exporter-container"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      - nginx-container
+    networks:
+      - logging_network
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus-container
+    volumes:
+      - ${PROJECT_ROOT}/prometheus.yml:/etc/prometheus/prometheus.yml
+    labels:
+      service: "prometheus-container"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      - nginx-container
+    networks:
+      - logging_network
+
+  loki:
+    image: grafana/loki:2.9.0
+    container_name: loki-container
+    volumes:
+      - ${PROJECT_ROOT}/loki-data:/loki
+      - ${PROJECT_ROOT}/loki-config.yaml:/etc/loki/local-config.yaml
+    command: -config.file=/etc/loki/local-config.yaml
+    labels:
+      service: "loki-container"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      - promtail
+    networks:
+      - logging_network
+
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: grafana-container
+    user: "472"
+    labels:
+      service: "grafana-container"
+    logging:
+      driver: json-file
+      options:
+        labels: "service"
+        max-size: "10m"
+        max-file: "3"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - loki
+    environment:
+      - GF_SMTP_ENABLED=true
+      - GF_SMTP_HOST=smtp.gmail.com:587
+      - GF_SMTP_USER=${GRAFANA-EMAIL}
+      - GF_SMTP_PASSWORD=${GRAFANA-API-KEY}
+      - GF_SMTP_FROM_ADDRESS=mygrafana@gmail.com
+      - GF_SMTP_FROM_NAME=Grafana
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    networks:
+      - logging_network
+
+networks:
+  pentest_network:
+    external: true
+    name: pentest_network
+
+  logging_network:
+    driver: bridge
+
+  first_pt_network:
+    external: true
+    name: first_pt_network
+
+  second_pt_network:
+    external: true
+    name: second_pt_network
+
+  fifth_pt_network:
+    external: true
+    name: fifth_pt_network
+
+  login_network:
+    external: true
+    name: login_network
+
+  testing_network:
+    external: true
+    
+
+volumes:
+  positions:
+  grafana-data:
+  grafana-storage:

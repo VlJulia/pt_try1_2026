@@ -1,0 +1,30 @@
+{
+  "name": "padder",
+  "version": "1.0.0",
+  "description": "custom etherpad package",
+  "main": "src/node/server.js",
+  "directories": {
+    "doc": "doc",
+    "test": "tests"
+  },
+  "dependencies": {
+    "ep_etherpad-lite": "file:./src",
+    "ep_adminpads3": "^3.0.22",
+    "ep_adminpads2": "^2.1.103",
+    "ep_adminpads": "^0.0.12",
+    "ep_author_neat": "^0.0.31",
+    "ep_font_color": "^0.0.84",
+    "ep_font_size": "^0.4.57",
+    "ep_embedded_hyperlinks2": "^1.2.4",
+    "ep_comments_page": "^10.0.4",
+    "ep_headings2": "^0.2.59",
+    "ep_webrtc": "^2.3.18",
+    "ep_markdown": "^0.1.74"
+  },
+  "devDependencies": {},
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "astrachan",
+  "license": "ISC"
+}

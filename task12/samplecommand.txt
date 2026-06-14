@@ -1,0 +1,9 @@
+curl -X POST http://localhost:8080/generate \
+  -H "Content-Type: application/json" \
+  -d '{"folder":"test_lab_2"}'
+  
+  curl -X POST http://generator:8080/delete \
+     -H "Content-Type: application/json" \
+     -d '{"folder":"test_lab_12_user1"}'
+	 
+	 curl http://generator:8080/list

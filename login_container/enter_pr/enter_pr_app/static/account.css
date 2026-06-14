@@ -1,0 +1,235 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+}
+
+.account-container {
+    max-width: 2000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.user-info {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.user-name {
+    font-size: 24px;
+    color: #333;
+    margin: 0;
+    font-weight: 600;
+}
+
+.tasks-section {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.tasks-header {
+    background-color: #f8f9fa;
+    padding: 15px 20px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.tasks-header h3 {
+    margin: 0;
+    color: #333;
+    font-size: 18px;
+}
+
+.tasks-container {
+    max-height: calc(100vh - 250px);
+    /* Динамическая высота */
+    overflow-y: auto;
+}
+
+.tasks-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.tasks-table th,
+.tasks-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.tasks-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+    position: sticky;
+    top: 0;
+}
+
+.tasks-table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.token-cell {
+    font-family: monospace;
+    font-size: 13px;
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.link-cell a {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.link-cell a:hover {
+    text-decoration: underline;
+}
+
+.refresh-btn {
+    background-color: #4e6680;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.refresh-btn:hover {
+    background-color: #3d4956;
+}
+
+.back-link {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.back-btn {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.back-btn:hover {
+    background-color: #545b62;
+}
+
+/* Стили для скроллбара */
+.tasks-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.tasks-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.tasks-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.tasks-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+.center-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 30px;
+    padding: 20px;
+    width: 100%;
+}
+
+.center-form input {
+    width: 250px;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.center-form button {
+    width: 250px;
+    padding: 10px 24px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.center-form button:hover {
+    background-color: #0056b3;
+}
+
+.answer_div{
+    text-align: center;
+}
+
+.answer_name{
+    display: block; 
+    margin: 0 auto; 
+    padding: 8px; 
+    font-size: 16px;
+}
+
+.answer_button{
+    margin-top: 10px;
+}
+
+
+
+
+/* Стили уведомлений */
+.messages-container {
+    margin: 20px 0;
+    font-family: sans-serif;
+}
+
+.alert {
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-error {
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+}
+
+.start-submit{
+    background-color: #2da44e;
+}
+
+.start-submit:hover {
+    background-color: #00e676;
+}

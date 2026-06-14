@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чат | Корпоративный портал</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body class="flex h-screen">
+    <aside class="sidebar w-64">
+        <div class="sidebar-header"><h1>Корпоративный портал</h1></div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard/" class="nav-link">Дашборд</a>
+            <a href="/tasks/" class="nav-link">Задачи</a>
+            <a href="/chat/" class="nav-link active">Чат</a>
+            <a href="/documents/" class="nav-link">Документы</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div id="userAvatar" class="avatar">{{request.user.avatar}}</div>
+                <div class="user-details">
+                    <p id="userName" class="user-name">{{request.user.name}}</p>
+                    <p id="userEmail" class="user-email">{{request.user.username}}</p>
+                </div>
+            </div>
+            <button id="logoutBtn" class="logout-btn">Выйти</button>
+        </div>
+    </aside>
+
+    <div class="flex flex-1">
+        <div class="chat-sidebar">
+            <div class="chat-sidebar-header">
+                <h2>Сообщения</h2>
+                <p id="onlineCount" class="text-sm text-gray-500 mt-1">0 онлайн</p>
+            </div>
+            <div id="employeeList" class="employee-list"></div>
+        </div>
+
+        <div class="chat-window">
+            <div id="chatHeader" class="chat-header">
+                <div class="avatar-large"></div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 id="chatName"></h3>
+                        <span id="crownIcon" class="crown-icon hidden"></span>
+                    </div>
+                    <p id="chatStatus" class="text-sm text-gray-500"></p>
+                </div>
+            </div>
+            <div id="chatMessages" class="chat-messages"></div>
+            <div id="chatFooter" class="chat-footer">
+                <form id="chatForm" class="chat-form">
+                    <input type="text" id="messageInput" placeholder="Введите сообщение..." class="form-input flex-1" required>
+                    <button type="submit" class="btn-primary">Отправить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="{% static 'chat.js' %}"></script>
+</body>
+</html>
